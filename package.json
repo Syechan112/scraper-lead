@@ -7,11 +7,17 @@
     "start": "node src/scraper.js",
     "scrape": "node src/scraper.js"
   },
-  "keywords": ["scraper", "google-maps", "lead-generation"],
+  "keywords": [
+    "scraper",
+    "google-maps",
+    "lead-generation"
+  ],
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "inquirer": "^14.2.3",
     "playwright": "^1.x",
+    "sqlite3": "^6.0.1",
     "xlsx": "^0.18.x"
   }
 }

@@ -2,5 +2,7 @@ node_modules/
 .env
 output/*
 !output/.gitkeep
+*.db
+*.sqlite
 .DS_Store
 Thumbs.db
