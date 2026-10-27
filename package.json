@@ -5,7 +5,8 @@
   "main": "src/scraper.js",
   "scripts": {
     "start": "node src/scraper.js",
-    "scrape": "node src/scraper.js"
+    "scrape": "node src/scraper.js",
+    "clean-db": "node src/database.js"
   },
   "keywords": [
     "scraper",

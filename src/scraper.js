@@ -79,7 +79,13 @@ const run = async () => {
       
       console.log(`\nTotal businesses scraped: ${businesses.length}`);
       
-      const leads = await filterLeads(businesses, db);
+      // Tambahkan keyword pencarian sebagai kategori utama
+      const businessesWithCategory = businesses.map(b => ({
+        ...b,
+        searchCategory: keyword
+      }));
+      
+      const leads = await filterLeads(businessesWithCategory, db);
       
       console.log(`Leads without official website: ${leads.length}`);
       

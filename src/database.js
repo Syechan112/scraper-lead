@@ -57,14 +57,14 @@ const insertLeads = (db, leads) => {
       return;
     }
 
-    leads.forEach((lead) => {
+      leads.forEach((lead) => {
       db.run(
         `INSERT OR IGNORE INTO leads 
          (name, category, address, phone, phoneNormalized, website, rating, reviewCount, mapsUrl, status)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           lead.name,
-          lead.category,
+          lead.searchCategory || lead.category,
           lead.address,
           lead.phone,
           lead.phoneNormalized,
@@ -114,6 +114,23 @@ const getLeadsByKeyword = (db, keyword) => {
   });
 };
 
+const clearDatabase = (db) => {
+  return new Promise((resolve, reject) => {
+    db.serialize(() => {
+      db.run('DELETE FROM leads', (err) => {
+        if (err) return reject(err);
+      });
+      db.run("DELETE FROM sqlite_sequence WHERE name = 'leads'", (err) => {
+        if (err) return reject(err);
+      });
+      db.run('VACUUM', (err) => {
+        if (err) return reject(err);
+        resolve();
+      });
+    });
+  });
+};
+
 const closeDatabase = (db) => {
   return new Promise((resolve, reject) => {
     db.close((err) => {
@@ -129,6 +146,22 @@ module.exports = {
   insertLeads,
   getAllLeads,
   getLeadsByKeyword,
+  clearDatabase,
   closeDatabase,
   dbPath
 };
+
+if (require.main === module) {
+  (async () => {
+    try {
+      const db = await initDatabase();
+      console.log('Menghubungkan ke database...');
+      await clearDatabase(db);
+      console.log('Semua data di leads.db berhasil dikosongkan!');
+      await closeDatabase(db);
+    } catch (err) {
+      console.error('Gagal mengosongkan database:', err);
+      process.exit(1);
+    }
+  })();
+}

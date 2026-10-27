@@ -129,15 +129,34 @@ const extractFromDetail = async (page) => {
         website = websiteButton.getAttribute('href');
       }
       
-      const ratingEl = document.querySelector('div[role="img"][aria-label*="stars"]');
       let rating = null;
       let reviewCount = null;
+
+      // Try multiple selectors for rating
+      const ratingEl = document.querySelector('div[role="img"][aria-label*="stars"]') ||
+                       document.querySelector('[aria-label*="stars"]') ||
+                       document.querySelector('span[aria-label*="stars"]');
+
       if (ratingEl) {
-        const ariaLabel = ratingEl.getAttribute('aria-label');
+        const ariaLabel = ratingEl.getAttribute('aria-label') || '';
         const ratingMatch = ariaLabel.match(/(\d+\.?\d*)\s*stars?/i);
         const reviewMatch = ariaLabel.match(/(\d+,?\d*)\s*reviews?/i);
         if (ratingMatch) rating = parseFloat(ratingMatch[1]);
         if (reviewMatch) reviewCount = parseInt(reviewMatch[1].replace(',', ''));
+      }
+
+      // Fallback: try to find rating from text content
+      if (!rating) {
+        const allSpans = document.querySelectorAll('span');
+        for (const span of allSpans) {
+          const text = span.textContent || '';
+          const m = text.match(/^(\d+\.?\d*)\s*\((\d+,?\d*)\s*reviews?\)$/i);
+          if (m) {
+            rating = parseFloat(m[1]);
+            reviewCount = parseInt(m[2].replace(',', ''));
+            break;
+          }
+        }
       }
       
       const mapsUrl = window.location.href;
