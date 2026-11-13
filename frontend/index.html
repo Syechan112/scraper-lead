@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="id" class="h-full bg-zinc-50 text-zinc-800">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Outreach Generator - Pesan Prospecting CSV</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- PapaParse for parsing CSV -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+              mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+            },
+            colors: {
+              accent: {
+                50: '#f4f4f5',
+                100: '#e4e4e7',
+                600: '#27272a',
+                700: '#18181b',
+              },
+            },
+          },
+        },
+      };
+    </script>
+    
+    <!-- Custom Styles -->
+    <style>
+      ::-webkit-scrollbar { width: 6px; height: 6px; }
+      ::-webkit-scrollbar-track { background: transparent; }
+      ::-webkit-scrollbar-thumb { background: #d4d4d8; border-radius: 3px; }
+      ::-webkit-scrollbar-thumb:hover { background: #a1a1aa; }
+      
+      .soft-card {
+        background: #ffffff;
+        border: 1px solid #e4e4e7;
+        box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.03), 0 1px 2px -1px rgba(0, 0, 0, 0.02);
+        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .soft-card:hover {
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.04), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
+        transform: translateY(-1px);
+      }
+      .fade-in { animation: fadeIn 0.2s ease-out forwards; }
+      @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+      
+      .toast {
+        position: fixed;
+        top: 1rem;
+        right: 1rem;
+        padding: 0.75rem 1rem;
+        border-radius: 0.5rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        transform: translateX(0);
+        opacity: 1;
+        transition: all 0.3s ease-out;
+        z-index: 50;
+      }
+      .toast-hidden { transform: translateX(100%); opacity: 0; }
+      .toast-success { background: #27272a; color: white; border: 1px solid #18181b; }
+      .toast-error { background: #7f1d1d; color: white; border: 1px solid #991b1b; }
+      .toast-warning { background: #b45309; color: white; border: 1px solid #d97706; }
+      .toast-info { background: #374151; color: white; border: 1px solid #4b5563; }
+    </style>
+  </head>
+  
+  <body class="h-full flex flex-col font-sans antialiased text-zinc-800 selection:bg-zinc-200 selection:text-zinc-900">
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    
+    <!-- Header -->
+    <header class="border-b border-zinc-200/80 bg-white/90 sticky top-0 z-40 backdrop-blur-md">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-15 flex items-center justify-between py-3.5">
+        <div class="flex items-center space-x-3">
+          <div class="w-8 h-8 rounded-lg bg-zinc-900 text-white flex items-center justify-center text-sm font-semibold">
+            <i class="fa-regular fa-paper-plane text-xs"></i>
+          </div>
+          <div>
+            <h1 class="font-semibold text-sm text-zinc-900 tracking-tight leading-none">Outreach Studio</h1>
+            <p class="text-[11px] text-zinc-500 mt-0.5">Generator Pesan Outreach & Personalization CSV</p>
+          </div>
+        </div>
+        
+        <div class="flex items-center space-x-2">
+          <button id="btn-load-sample" class="px-3 py-1.5 text-xs font-medium bg-white text-zinc-700 hover:bg-zinc-50 border border-zinc-300 rounded-lg transition flex items-center gap-1.5 shadow-sm">
+            <i class="fa-solid fa-vial text-zinc-400"></i>
+            <span>Muat Data Sampel</span>
+          </button>
+          <button id="btn-export-csv" disabled class="px-3 py-1.5 text-xs font-medium bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed">
+            <i class="fa-solid fa-download text-emerald-600"></i>
+            <span>Ekspor CSV Hasil</span>
+          </button>
+        </div>
+      </div>
+    </header>
+    
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <!-- Stats Dashboard -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div class="soft-card p-4 rounded-xl flex items-center justify-between">
+          <div>
+            <p class="text-[11px] text-zinc-500 font-medium">Total Prospek / Usaha</p>
+            <h3 id="stat-total" class="text-xl font-bold text-zinc-900 mt-0.5">0</h3>
+          </div>
+          <div class="w-8 h-8 rounded-lg bg-zinc-100 text-zinc-600 flex items-center justify-center text-xs">
+            <i class="fa-solid fa-users"></i>
+          </div>
+        </div>
+        
+        <div class="soft-card p-4 rounded-xl flex items-center justify-between">
+          <div>
+            <p class="text-[11px] text-zinc-500 font-medium">Pesan Dihasilkan</p>
+            <h3 id="stat-generated" class="text-xl font-bold text-zinc-900 mt-0.5">0</h3>
+          </div>
+          <div class="w-8 h-8 rounded-lg bg-zinc-100 text-zinc-600 flex items-center justify-center text-xs">
+            <i class="fa-regular fa-message"></i>
+          </div>
+        </div>
+        
+        <div class="soft-card p-4 rounded-xl flex items-center justify-between">
+          <div>
+            <p class="text-[11px] text-zinc-500 font-medium">Sudah Dikirim (WA)</p>
+            <h3 id="stat-sent" class="text-xl font-bold text-emerald-600 mt-0.5">0</h3>
+          </div>
+          <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs">
+            <i class="fa-brands fa-whatsapp"></i>
+          </div>
+        </div>
+        
+        <div class="soft-card p-4 rounded-xl flex items-center justify-between">
+          <div>
+            <p class="text-[11px] text-zinc-500 font-medium">Progres Terkirim</p>
+            <h3 id="stat-progress" class="text-xl font-bold text-zinc-900 mt-0.5">0%</h3>
+          </div>
+          <div class="w-8 h-8 rounded-lg bg-zinc-100 text-zinc-600 flex items-center justify-center text-xs">
+            <i class="fa-solid fa-chart-line"></i>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Main Grid Layout -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left Column: Upload & Template Settings -->
+        <div class="lg:col-span-5 space-y-5">
+          <!-- CSV Upload Card -->
+          <div class="soft-card rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-xs font-semibold text-zinc-900 uppercase tracking-wider flex items-center gap-2">
+                <span class="w-5 h-5 rounded-md bg-zinc-100 text-zinc-700 text-[11px] flex items-center justify-center font-bold">1</span>
+                Upload File CSV Prospek
+              </h2>
+              <span id="csv-filename" class="text-[11px] font-medium text-emerald-600 truncate max-w-[140px]"></span>
+            </div>
+            
+            <div id="drop-zone" class="border border-dashed border-zinc-300 hover:border-zinc-400 bg-zinc-50/50 hover:bg-zinc-50 rounded-lg p-5 text-center transition cursor-pointer group">
+              <input type="file" id="csv-file-input" accept=".csv" class="hidden" />
+              <div class="w-9 h-9 rounded-full bg-white border border-zinc-200 text-zinc-500 flex items-center justify-center mx-auto transition mb-2 shadow-sm">
+                <i class="fa-solid fa-upload text-xs"></i>
+              </div>
+              <p class="text-xs font-medium text-zinc-700">Klik atau tarik file CSV ke sini</p>
+              <p class="text-[11px] text-zinc-400 mt-0.5">Format: CSV (Header: Nama, Nama Bisnis, No WhatsApp, dll)</p>
+            </div>
+            
+            <!-- Variable Tags Detector -->
+            <div>
+              <p class="text-[11px] text-zinc-500 mb-1.5 font-medium">Tag Variabel Terdeteksi:</p>
+              <div id="variable-chips" class="flex flex-wrap gap-1.5 min-h-[34px] p-2 bg-zinc-50 rounded-lg border border-zinc-200">
+                <span class="text-[11px] text-zinc-400 italic">Upload CSV untuk melihat variabel tag</span>
+              </div>
+              <p class="text-[10px] text-zinc-400 mt-1">Klik tag variabel di atas untuk menyisipkan langsung ke template.</p>
+            </div>
+          </div>
+          
+          <!-- Template Selector & Editor Card -->
+          <div class="soft-card rounded-xl p-4 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <h2 class="text-xs font-semibold text-zinc-900 uppercase tracking-wider flex items-center gap-2">
+                <span class="w-5 h-5 rounded-md bg-zinc-100 text-zinc-700 text-[11px] flex items-center justify-center font-bold">2</span>
+                Atur Template Pesan
+              </h2>
+              <button id="btn-ai-enhance" class="px-2 py-1 text-[11px] bg-zinc-100 hover:bg-zinc-200 text-zinc-700 rounded transition flex items-center gap-1 border border-zinc-200">
+                <i class="fa-solid fa-sliders text-zinc-500 text-[10px]"></i>
+                <span>Gaya Pesan</span>
+              </button>
+            </div>
+            
+            <!-- Custom Floating Dropdown: Preset -->
+            <div class="relative" id="preset-dropdown-container">
+              <label class="block text-[11px] font-medium text-zinc-500 mb-1.5 tracking-wide">Pilih Preset Pendekatan</label>
+              <input type="hidden" id="template-preset" value="preset_1" />
+              <button type="button" id="preset-custom-trigger" class="w-full bg-white/80 hover:bg-white border border-zinc-200/90 hover:border-zinc-300 rounded-xl px-3.5 py-2.5 text-xs text-zinc-800 font-medium flex items-center justify-between shadow-[0_2px_8px_rgba(0,0,0,0.02)] hover:shadow-[0_4px_12px_rgba(0,0,0,0.05)] transition-all duration-200">
+                <span id="preset-selected-label" class="truncate pr-2">Pendekatan Penjualan & Alur Order Website (Contoh 1)</span>
+                <i id="preset-chevron" class="fa-solid fa-chevron-down text-[10px] text-zinc-400 transition-transform duration-200"></i>
+              </button>
+              
+              <div id="preset-menu-panel" class="absolute left-0 right-0 top-full mt-1.5 bg-white/95 backdrop-blur-md border border-zinc-200/80 rounded-2xl shadow-[0_12px_32px_rgba(0,0,0,0.08)] p-1.5 z-50 hidden opacity-0 translate-y-1 transition-all duration-200 flex-col gap-0.5">
+                <button type="button" data-val="preset_1" class="preset-option w-full text-left px-3 py-2 text-xs rounded-lg text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900 font-medium transition flex items-center justify-between">
+                  <span>Pendekatan Penjualan & Alur Order (Contoh 1)</span>
+                  <i class="fa-solid fa-check text-[10px] text-indigo-600 hidden check-icon"></i>
+                </button>
+                <button type="button" data-val="preset_2" class="preset-option w-full text-left px-3 py-2 text-xs rounded-lg text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900 font-medium transition flex items-center justify-between">
+                  <span>Pendekatan Branding B2B / Klien Premium (Contoh 2)</span>
+                  <i class="fa-solid fa-check text-[10px] text-indigo-600 hidden check-icon"></i>
+                </button>
+                <button type="button" data-val="preset_3" class="preset-option w-full text-left px-3 py-2 text-xs rounded-lg text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900 font-medium transition flex items-center justify-between">
+                  <span>Direct Audit Singkat Gratis (Soft Selling)</span>
+                  <i class="fa-solid fa-check text-[10px] text-indigo-600 hidden check-icon"></i>
+                </button>
+                <div class="h-px bg-zinc-100 my-1"></div>
+                <button type="button" data-val="preset_custom" class="preset-option w-full text-left px-3 py-2 text-xs rounded-lg text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900 font-medium transition flex items-center justify-between">
+                  <span>Template Kustom Sendiri</span>
+                  <i class="fa-solid fa-check text-[10px] text-indigo-600 hidden check-icon"></i>
+                </button>
+              </div>
+            </div>
+            
+            <!-- Template Textarea -->
+            <div class="relative">
+              <label class="block text-[11px] font-medium text-zinc-500 mb-1">Format Pesan Master:</label>
+              <textarea id="template-text" rows="11" class="w-full bg-zinc-50/50 border border-zinc-300 text-zinc-800 text-xs rounded-lg p-3 font-mono leading-relaxed focus:ring-1 focus:ring-zinc-500 focus:bg-white focus:outline-none transition resize-y" placeholder="Tuliskan format pesan outreach Anda di sini..."></textarea>
+            </div>
+            
+            <div class="flex items-center justify-between pt-1">
+              <button id="btn-clear-template" class="text-xs text-zinc-400 hover:text-zinc-600 transition">
+                <i class="fa-regular fa-trash-can mr-1 text-[10px]"></i>
+                Kosongkan
+              </button>
+              <button id="btn-generate-all" class="px-3.5 py-1.5 bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium rounded-lg transition flex items-center gap-1.5 shadow-sm">
+                <i class="fa-solid fa-arrows-rotate text-[10px]"></i>
+                <span>Generate Semua Pesan</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Right Column: Results & Message Dashboard -->
+        <div class="lg:col-span-7 space-y-3.5">
+          <!-- Toolbar & Filter Header -->
+          <div class="soft-card p-3 rounded-xl flex flex-col sm:flex-row items-center justify-between gap-2.5">
+            <div class="relative w-full sm:w-60">
+              <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 text-xs"></i>
+              <input type="text" id="search-input" placeholder="Cari nama, usaha, hp..." class="w-full bg-zinc-50 border border-zinc-300 rounded-lg pl-8 pr-3 py-1.5 text-xs text-zinc-800 focus:bg-white focus:outline-none focus:ring-1 focus:ring-zinc-400" />
+            </div>
+            
+            <div class="flex items-center space-x-2 w-full sm:w-auto justify-end">
+              <input type="hidden" id="filter-status" value="all" />
+              <div class="inline-flex bg-zinc-100/80 p-0.5 rounded-xl border border-zinc-200/80 text-xs shadow-inner" id="filter-pill-container">
+                <button type="button" data-filter="all" class="filter-pill-btn px-3 py-1.5 rounded-lg font-medium text-zinc-900 bg-white shadow-xs transition-all duration-200">Semua</button>
+                <button type="button" data-filter="pending" class="filter-pill-btn px-3 py-1.5 rounded-lg font-medium text-zinc-500 hover:text-zinc-800 transition-all duration-200">Pending</button>
+                <button type="button" data-filter="sent" class="filter-pill-btn px-3 py-1.5 rounded-lg font-medium text-zinc-500 hover:text-zinc-800 transition-all duration-200">Terkirim</button>
+              </div>
+              
+              <button id="btn-copy-all" class="px-3 py-1.5 text-xs bg-white hover:bg-zinc-50 border border-zinc-300 text-zinc-700 rounded-lg transition flex items-center gap-1.5 shadow-sm">
+                <i class="fa-regular fa-copy text-zinc-500"></i>
+                <span>Salin Semua</span>
+              </button>
+            </div>
+          </div>
+          
+          <!-- Leads Container / Cards List -->
+          <div id="leads-list-container" class="space-y-3 max-h-[720px] overflow-y-auto pr-1">
+            <!-- Empty State Default -->
+            <div id="empty-state" class="soft-card rounded-xl p-10 text-center space-y-2.5">
+              <div class="w-12 h-12 rounded-full bg-zinc-100 flex items-center justify-center mx-auto text-zinc-400 text-lg">
+                <i class="fa-regular fa-folder-open"></i>
+              </div>
+              <h3 class="text-xs font-semibold text-zinc-800">Belum Ada Data Terload</h3>
+              <p class="text-xs text-zinc-500 max-w-sm mx-auto">
+                Upload file CSV prospek Anda atau klik
+                <strong class="text-zinc-700 font-medium">"Muat Data Sampel"</strong>
+                di bagian atas untuk melihat contoh hasil.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+    
+    <!-- AI / Persona Adjustment Modal -->
+    <div id="ai-modal" class="fixed inset-0 z-50 bg-zinc-900/40 backdrop-blur-xs hidden flex items-center justify-center p-4">
+      <div class="bg-white max-w-md w-full rounded-xl border border-zinc-200 shadow-xl p-5 space-y-4">
+        <div class="flex items-center justify-between border-b border-zinc-100 pb-3">
+          <h3 class="text-xs font-semibold text-zinc-900 flex items-center gap-1.5">
+            <i class="fa-solid fa-sliders text-zinc-500"></i>
+            Penyesuaian Gaya Bahasa & Penawaran
+          </h3>
+          <button id="btn-close-ai-modal" class="text-zinc-400 hover:text-zinc-700 transition">
+            <i class="fa-solid fa-xmark text-xs"></i>
+          </button>
+        </div>
+        
+        <p class="text-xs text-zinc-500 leading-relaxed">
+          Sesuaikan penawaran atau tone bicara Anda. Sistem akan memperbarui
+          template master agar pesan terasa lebih personal dan ramah bagi calon klien.
+        </p>
+        
+        <div class="space-y-3">
+          <div>
+            <label class="block text-[11px] font-medium text-zinc-600 mb-1">Produk / Layanan Anda:</label>
+            <input type="text" id="ai-offer-input" value="Jasa Pembuatan Website Sales Funnel & Otomasi Order WhatsApp" class="w-full bg-zinc-50 border border-zinc-300 text-zinc-800 text-xs rounded-lg px-3 py-1.5 focus:bg-white focus:outline-none focus:ring-1 focus:ring-zinc-400" />
+          </div>
+          
+          <div>
+            <label class="block text-[11px] font-medium text-zinc-600 mb-1">Gaya Bahasa (Tone):</label>
+            <select id="ai-tone-select" class="w-full bg-zinc-50 border border-zinc-300 text-zinc-800 text-xs rounded-lg px-3 py-1.5 focus:bg-white focus:outline-none">
+              <option value="santai_profesional">Santai tapi Profesional (Konsultatif)</option>
+              <option value="sopan_b2b">Sopan & Formal (Cocok B2B & Klien Kelas Atas)</option>
+              <option value="direct_to_point">Ringkas & To The Point</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="pt-2 flex justify-end space-x-2">
+          <button id="btn-cancel-ai" class="px-3 py-1.5 text-xs text-zinc-500 hover:text-zinc-800 transition">Batal</button>
+          <button id="btn-run-ai" class="px-3.5 py-1.5 bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium rounded-lg transition flex items-center gap-1.5 shadow-sm">
+            <span>Perbarui Template</span>
+          </button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- JavaScript Modules -->
+    <script type="module">
+      import { initApp } from './assets/js/app.js';
+      
+      document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+  </body>
+</html>

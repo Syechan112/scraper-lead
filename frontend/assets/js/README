@@ -1,0 +1,43 @@
+Modular JavaScript Architecture for Outreach Studio
+
+This directory contains the modular JavaScript codebase that replaces the monolithic index.html.
+
+Modules:
+
+1. state.js - Central application state (exported)
+   - Contains initial state, presets, labels, sample data
+   - Includes resetState() helper
+
+2. utils.js - Pure utility functions (exported)
+   - escapeHtml() - HTML entity escaping
+   - escapeRegExp() - Regex escaping
+   - copyToClipboard() - Clipboard operations
+   - showToast() - Notification system
+
+3. template-engine.js - Template management (exported)
+   - generateMessage() - Replace [Tags] with lead data
+
+4. csv-handler.js - CSV processing and lead management (exported)
+   - handleFileUpload() - Process uploaded CSV files
+   - loadSampleData() - Load sample data
+   - processParsedData() - Process parsed CSV into lead objects
+   - generateAllMessages() - Generate messages for all leads
+   - renderLeads() - Render lead cards to DOM
+   - updateStats() - Update dashboard statistics
+
+5. app.js - Main coordinator (exported)
+   - initApp() - Initialize application
+   - setupEventHandlers() - Setup all event listeners
+   - setupFileUpload() - Setup drag & drop file upload
+   - setupAIModal() - Setup AI modal events
+   - setupSearchFilter() - Setup search and filter events
+   - syncFilterButtons() - Sync filter pill states
+   - copyAllMessages() - Copy all messages to clipboard
+   - exportToCSV() - Export leads as CSV
+
+Usage:
+- Import from these modules in app.js or other scripts
+- All DOM manipulation and event handling is separated
+- Each module has a single responsibility
+- No circular dependencies between modules
+- All exports are properly typed with typesafe interfaces

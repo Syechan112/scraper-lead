@@ -27,7 +27,7 @@
               sans: ["Inter", "sans-serif"],
               mono: [
                 "ui-monospace",
-                "SFMono-Regular",
+                "SFMono-Regular", 
                 "Menlo",
                 "Monaco",
                 "Consolas",
@@ -47,6 +47,7 @@
       };
     </script>
     <style>
+      /* Custom scrollbars */
       ::-webkit-scrollbar {
         width: 6px;
         height: 6px;
@@ -61,10 +62,39 @@
       ::-webkit-scrollbar-thumb:hover {
         background: #a1a1aa;
       }
+      
+      /* Card shadow with subtle tinted shadows */
       .soft-card {
         background: #ffffff;
         border: 1px solid #e4e4e7;
-        box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.03);
+        box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.03), 0 1px 2px -1px rgba(0, 0, 0, 0.02);
+        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      
+      .soft-card:hover {
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.04), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
+        transform: translateY(-1px);
+      }
+      
+      /* Pill selector styles */
+      .pill-btn-active {
+        background-color: rgb(79 70 229);
+        color: white;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.1);
+      }
+      
+      .preset-option.active {
+        background-color: rgb(224 231 255);
+      }
+      
+      /* Animation classes */
+      .fade-in {
+        animation: fadeIn 0.2s ease-out forwards;
+      }
+      
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-10px); }
+        to { opacity: 1; transform: translateY(0); }
       }
     </style>
   </head>
@@ -285,26 +315,41 @@
               </button>
             </div>
 
-            <!-- Template Preset Dropdown -->
-            <div>
-              <label class="block text-[11px] font-medium text-zinc-500 mb-1"
-                >Pilih Preset Pendekatan:</label
+            <!-- Custom Floating Dropdown: Preset -->
+            <div class="relative" id="preset-dropdown-container">
+              <label class="block text-[11px] font-medium text-zinc-500 mb-1.5 tracking-wide">Pilih Preset Pendekatan</label>
+              <input type="hidden" id="template-preset" value="preset_1" />
+              <button
+                type="button"
+                id="preset-custom-trigger"
+                class="w-full bg-white/80 hover:bg-white border border-zinc-200/90 hover:border-zinc-300 rounded-xl px-3.5 py-2.5 text-xs text-zinc-800 font-medium flex items-center justify-between shadow-[0_2px_8px_rgba(0,0,0,0.02)] hover:shadow-[0_4px_12px_rgba(0,0,0,0.05)] transition-all duration-200"
               >
-              <select
-                id="template-preset"
-                class="w-full bg-white border border-zinc-300 text-zinc-800 text-xs rounded-lg px-2.5 py-1.5 focus:ring-1 focus:ring-zinc-500 focus:outline-none"
+                <span id="preset-selected-label" class="truncate pr-2">Pendekatan Penjualan & Alur Order Website (Contoh 1)</span>
+                <i id="preset-chevron" class="fa-solid fa-chevron-down text-[10px] text-zinc-400 transition-transform duration-200"></i>
+              </button>
+              
+              <div
+                id="preset-menu-panel"
+                class="absolute left-0 right-0 top-full mt-1.5 bg-white/95 backdrop-blur-md border border-zinc-200/80 rounded-2xl shadow-[0_12px_32px_rgba(0,0,0,0.08)] p-1.5 z-50 hidden opacity-0 translate-y-1 transition-all duration-200 flex-col gap-0.5"
               >
-                <option value="preset_1">
-                  Pendekatan Penjualan & Alur Order Website (Contoh 1)
-                </option>
-                <option value="preset_2">
-                  Pendekatan Branding B2B / Klien Premium (Contoh 2)
-                </option>
-                <option value="preset_3">
-                  Direct Audit Singkat Gratis (Soft Selling)
-                </option>
-                <option value="preset_custom">Template Kustom Sendiri</option>
-              </select>
+                <button type="button" data-val="preset_1" class="preset-option w-full text-left px-3 py-2 text-xs rounded-lg text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900 font-medium transition flex items-center justify-between">
+                  <span>Pendekatan Penjualan & Alur Order (Contoh 1)</span>
+                  <i class="fa-solid fa-check text-[10px] text-indigo-600 hidden check-icon"></i>
+                </button>
+                <button type="button" data-val="preset_2" class="preset-option w-full text-left px-3 py-2 text-xs rounded-lg text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900 font-medium transition flex items-center justify-between">
+                  <span>Pendekatan Branding B2B / Klien Premium (Contoh 2)</span>
+                  <i class="fa-solid fa-check text-[10px] text-indigo-600 hidden check-icon"></i>
+                </button>
+                <button type="button" data-val="preset_3" class="preset-option w-full text-left px-3 py-2 text-xs rounded-lg text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900 font-medium transition flex items-center justify-between">
+                  <span>Direct Audit Singkat Gratis (Soft Selling)</span>
+                  <i class="fa-solid fa-check text-[10px] text-indigo-600 hidden check-icon"></i>
+                </button>
+                <div class="h-px bg-zinc-100 my-1"></div>
+                <button type="button" data-val="preset_custom" class="preset-option w-full text-left px-3 py-2 text-xs rounded-lg text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900 font-medium transition flex items-center justify-between">
+                  <span>Template Kustom Sendiri</span>
+                  <i class="fa-solid fa-check text-[10px] text-indigo-600 hidden check-icon"></i>
+                </button>
+              </div>
             </div>
 
             <!-- Template Textarea -->
@@ -360,14 +405,13 @@
             <div
               class="flex items-center space-x-2 w-full sm:w-auto justify-end"
             >
-              <select
-                id="filter-status"
-                class="bg-zinc-50 border border-zinc-300 text-zinc-700 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none"
-              >
-                <option value="all">Semua Status</option>
-                <option value="pending">Belum Dikirim</option>
-                <option value="sent">Sudah Dikirim</option>
-              </select>
+              <!-- Custom Pill Filter (Fluid Pill Selector) -->
+              <input type="hidden" id="filter-status" value="all" />
+              <div class="inline-flex bg-zinc-100/80 p-0.5 rounded-xl border border-zinc-200/80 text-xs shadow-inner" id="filter-pill-container">
+                <button type="button" data-filter="all" class="filter-pill-btn px-3 py-1.5 rounded-lg font-medium text-zinc-900 bg-white shadow-xs transition-all duration-200">Semua</button>
+                <button type="button" data-filter="pending" class="filter-pill-btn px-3 py-1.5 rounded-lg font-medium text-zinc-500 hover:text-zinc-800 transition-all duration-200">Pending</button>
+                <button type="button" data-filter="sent" class="filter-pill-btn px-3 py-1.5 rounded-lg font-medium text-zinc-500 hover:text-zinc-800 transition-all duration-200">Terkirim</button>
+              </div>
 
               <button
                 id="btn-copy-all"
@@ -557,8 +601,155 @@ Dewi Lestari,Furnitur Kayu Jati Minimalis,6287812341234,@jati.minimalis,Interior
 Eko Prasetyo,Solusi Digital Agency,6281399887766,@solusidigital.co,Jasa Marketing B2B,Medan`;
 
       document.addEventListener("DOMContentLoaded", () => {
+        initCustomComponents();
         initApp();
       });
+
+      // Initialize custom UI components after DOM is ready
+      function initCustomComponents() {
+        // Preset Dropdown Initialization
+        const presetContainer = document.getElementById('preset-dropdown-container');
+        const presetTrigger = document.getElementById('preset-custom-trigger');
+        const presetMenu = document.getElementById('preset-menu-panel');
+        const presetChevron = document.getElementById('preset-chevron');
+        const presetSelect = document.getElementById('template-preset');
+        const presetOptions = document.querySelectorAll('.preset-option');
+        
+        if (presetContainer) {
+          // Set initial selected display
+          updatePresetDisplay(presetSelect.value);
+          
+          // Toggle menu visibility
+          presetTrigger.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isOpen = !presetMenu.classList.contains('hidden');
+            
+            if (isOpen) {
+              closePresetMenu();
+            } else {
+              openPresetMenu();
+            }
+          });
+          
+          // Handle option clicks
+          presetOptions.forEach(option => {
+            option.addEventListener('click', (e) => {
+              e.stopPropagation();
+              const value = option.dataset.val;
+              
+              // Update hidden input
+              presetSelect.value = value;
+              
+              // Update display
+              updatePresetDisplay(value);
+              
+              // Update active states
+              presetOptions.forEach(opt => {
+                opt.classList.remove('active');
+                opt.querySelector('.check-icon').classList.add('hidden');
+              });
+              option.classList.add('active');
+              option.querySelector('.check-icon').classList.remove('hidden');
+              
+              // Close menu
+              closePresetMenu();
+              
+              // Trigger change event
+              presetSelect.dispatchEvent(new Event('change'));
+            });
+          });
+        }
+        
+        // Filter Pills Initialization
+        const filterContainer = document.getElementById('filter-pill-container');
+        const filterButtons = filterContainer.querySelectorAll('.filter-pill-btn');
+        const filterSelect = document.getElementById('filter-status');
+        
+        if (filterContainer && filterSelect) {
+          // Sync filter buttons with select
+          syncFilterButtons(filterSelect.value);
+          
+          filterButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+              const filterValue = btn.dataset.filter;
+              
+              // Update select
+              filterSelect.value = filterValue;
+              
+              // Sync button states
+              syncFilterButtons(filterValue);
+              
+              // Trigger render
+              renderLeads();
+            });
+          });
+        }
+      }
+      
+      function updatePresetDisplay(value) {
+        const label = document.getElementById('preset-selected-label');
+        const mapping = {
+          'preset_1': 'Pendekatan Penjualan & Alur Order (Contoh 1)',
+          'preset_2': 'Pendekatan Branding B2B / Klien Premium (Contoh 2)',
+          'preset_3': 'Direct Audit Singkat Gratis (Soft Selling)',
+          'preset_custom': 'Template Kustom Sendiri'
+        };
+        if (label && mapping[value]) {
+          label.textContent = mapping[value];
+        }
+      }
+      
+      function openPresetMenu() {
+        const presetMenu = document.getElementById('preset-menu-panel');
+        const presetTrigger = document.getElementById('preset-custom-trigger');
+        const presetChevron = document.getElementById('preset-chevron');
+        
+        if (presetMenu) {
+          presetMenu.classList.remove('hidden');
+          requestAnimationFrame(() => {
+            presetMenu.classList.remove('opacity-0', 'translate-y-1');
+          });
+        }
+        if (presetTrigger) {
+          presetTrigger.classList.add('ring-2', 'ring-indigo-500');
+        }
+        if (presetChevron) {
+          presetChevron.style.transform = 'rotate(180deg)';
+        }
+      }
+      
+      function closePresetMenu() {
+        const presetMenu = document.getElementById('preset-menu-panel');
+        const presetTrigger = document.getElementById('preset-custom-trigger');
+        const presetChevron = document.getElementById('preset-chevron');
+        
+        if (presetMenu) {
+          presetMenu.classList.add('opacity-0', 'translate-y-1');
+          setTimeout(() => {
+            presetMenu.classList.add('hidden');
+          }, 200);
+        }
+        if (presetTrigger) {
+          presetTrigger.classList.remove('ring-2', 'ring-indigo-500');
+        }
+        if (presetChevron) {
+          presetChevron.style.transform = 'rotate(0deg)';
+        }
+      }
+      
+      function syncFilterButtons(value) {
+        const filterButtons = document.querySelectorAll('.filter-pill-btn');
+        filterButtons.forEach(btn => {
+          const isActive = btn.dataset.filter === value;
+          if (isActive) {
+            btn.classList.remove('text-zinc-500', 'shadow-xs');
+            btn.classList.add('bg-indigo-600', 'text-white', 'shadow-md');
+          } else {
+            btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-md');
+            btn.classList.add('text-zinc-500', 'shadow-xs');
+          }
+        });
+      }
 
       function initApp() {
         // Set initial template
