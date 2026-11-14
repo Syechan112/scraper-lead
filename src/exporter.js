@@ -1,38 +1,47 @@
-const XLSX = require('xlsx');
 const fs = require('fs');
 const path = require('path');
+const XLSX = require('xlsx');
 
-const exportToCSV = (data, keyword) => {
-  const outputDir = path.join(process.cwd(), 'output');
+/**
+ * Export to CSV with date-based folder structure
+ * @param {Array} data - Lead objects
+ * @param {string} keyword - Search keyword
+ * @param {string} mode - 'ig_only' or 'all'
+ */
+const exportToCSV = (data, keyword, mode = 'ig_only') => {
+  const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
+  const safeKeyword = keyword.replace(/[^a-z0-9]/gi, '_').toLowerCase();
+  const outputDir = path.join(process.cwd(), 'output', today);
+
   if (!fs.existsSync(outputDir)) {
     fs.mkdirSync(outputDir, { recursive: true });
   }
-  
-  const timestamp = new Date().toISOString().split('T')[0];
-  const safeKeyword = keyword.replace(/[^a-z0-9]/gi, '_').toLowerCase();
-  const filename = `leads_${safeKeyword}_${timestamp}.csv`;
+
+  const filename = `leads_${safeKeyword}_${mode}_${today}.csv`;
   const filepath = path.join(outputDir, filename);
-  
+
   if (data.length === 0) {
     console.log(`No data to export for: ${keyword}`);
     return null;
   }
-  
+
+  // Headers include Instagram column
   const headers = [
     'Name',
     'Category',
     'Address',
     'Phone Raw',
     'Phone WhatsApp',
+    'Instagram',
     'Website',
     'Rating',
     'Review Count',
     'Google Maps URL',
-    'Status'
+    'Status',
   ];
-  
+
   const csvRows = [headers.join(',')];
-  
+
   data.forEach(item => {
     const row = [
       escapeCsv(item.name),
@@ -40,71 +49,81 @@ const exportToCSV = (data, keyword) => {
       escapeCsv(item.address),
       escapeCsv(item.phone),
       escapeCsv(item.phoneNormalized),
+      escapeCsv(item.instagram || ''),
       escapeCsv(item.website || ''),
       item.rating || '',
       item.reviewCount || '',
       escapeCsv(item.mapsUrl),
-      escapeCsv(item.status)
+      escapeCsv(item.status),
     ];
     csvRows.push(row.join(','));
   });
-  
+
   fs.writeFileSync(filepath, '\uFEFF' + csvRows.join('\n'), 'utf-8');
-  console.log(`CSV exported: ${filepath}`);
-  
+  console.log(`✅ CSV exported: ${filepath}`);
+
   return filepath;
 };
 
-const exportToExcel = (data, keyword) => {
-  const outputDir = path.join(process.cwd(), 'output');
+/**
+ * Export to Excel with date-based folder structure
+ * @param {Array} data - Lead objects
+ * @param {string} keyword - Search keyword
+ * @param {string} mode - 'ig_only' or 'all'
+ */
+const exportToExcel = (data, keyword, mode = 'ig_only') => {
+  const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
+  const safeKeyword = keyword.replace(/[^a-z0-9]/gi, '_').toLowerCase();
+  const outputDir = path.join(process.cwd(), 'output', today);
+
   if (!fs.existsSync(outputDir)) {
     fs.mkdirSync(outputDir, { recursive: true });
   }
-  
-  const timestamp = new Date().toISOString().split('T')[0];
-  const safeKeyword = keyword.replace(/[^a-z0-9]/gi, '_').toLowerCase();
-  const filename = `leads_${safeKeyword}_${timestamp}.xlsx`;
+
+  const filename = `leads_${safeKeyword}_${mode}_${today}.xlsx`;
   const filepath = path.join(outputDir, filename);
-  
+
   if (data.length === 0) {
     console.log(`No data to export for: ${keyword}`);
     return null;
   }
-  
+
   const worksheetData = data.map(item => ({
     'Name': item.name,
     'Category': item.category,
     'Address': item.address,
     'Phone Raw': item.phone,
     'Phone WhatsApp': item.phoneNormalized,
+    'Instagram': item.instagram || '',
     'Website': item.website || '',
     'Rating': item.rating,
     'Review Count': item.reviewCount,
     'Google Maps URL': item.mapsUrl,
-    'Status': item.status
+    'Status': item.status,
   }));
-  
+
   const wb = XLSX.utils.book_new();
   const ws = XLSX.utils.json_to_sheet(worksheetData);
-  
+
   ws['!cols'] = [
     { wch: 30 },
     { wch: 20 },
     { wch: 40 },
     { wch: 20 },
     { wch: 18 },
+    { wch: 25 },  // Instagram
     { wch: 35 },
     { wch: 8 },
     { wch: 12 },
     { wch: 50 },
-    { wch: 20 }
+    { wch: 20 },
   ];
-  
+
   XLSX.utils.book_append_sheet(wb, ws, 'Leads');
   XLSX.writeFile(wb, filepath);
-  
-  console.log(`Excel exported: ${filepath}`);
-  
+
+  console.log(`✅ Excel exported: ${filepath}`);
+
   return filepath;
 };
 
@@ -119,5 +138,5 @@ function escapeCsv(value) {
 
 module.exports = {
   exportToCSV,
-  exportToExcel
+  exportToExcel,
 };

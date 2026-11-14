@@ -50,6 +50,9 @@ const run = async () => {
       }
     }
     
+    const modeInput = await askQuestion('Mode filtering (1: IG + tanpa website [default], 2: semua lead): ');
+    const mode = modeInput.trim() === '2' ? 'all' : 'ig_only';
+
     const exportCsvInput = await askQuestion('Export ke CSV? (y/n, default: y): ');
     const exportCsv = exportCsvInput.toLowerCase() !== 'n';
     
@@ -60,6 +63,7 @@ const run = async () => {
     console.log(`Keyword: ${keyword}`);
     console.log(`Location: ${location}`);
     console.log(`Limit: ${limit} businesses`);
+    console.log(`Filtering mode: ${mode === 'ig_only' ? 'IG + tanpa website' : 'Semua lead'}`);
     console.log(`Export CSV: ${exportCsv ? 'Ya' : 'Tidak'}`);
     console.log(`Export Excel: ${exportXlsx ? 'Ya' : 'Tidak'}`);
     console.log('-'.repeat(60) + '\n');
@@ -85,9 +89,9 @@ const run = async () => {
         searchCategory: keyword
       }));
       
-      const leads = await filterLeads(businessesWithCategory, db);
+      const leads = await filterLeads(businessesWithCategory, db, mode);
       
-      console.log(`Leads without official website: ${leads.length}`);
+      console.log(`Leads filtered (${mode === 'ig_only' ? 'IG + tanpa website' : 'Semua lead'}): ${leads.length}`);
       
       if (leads.length > 0) {
         const result = await insertLeads(db, leads);
@@ -115,17 +119,17 @@ const run = async () => {
           }
           
           if (exportCsv) {
-            exportToCSV(leads, exportKeyword);
+            exportToCSV(leads, exportKeyword, mode);
           }
           
           if (exportXlsx) {
-            exportToExcel(leads, exportKeyword);
+            exportToExcel(leads, exportKeyword, mode);
           }
           
           if (exportCsv || exportXlsx) {
             console.log('='.repeat(60));
             console.log(`Total leads exported: ${leads.length}`);
-            console.log(`Output directory: ${outputDir}`);
+            console.log(`Output directory: ${outputDir}\n${today}\n${mode}`);
             console.log('='.repeat(60));
           }
           

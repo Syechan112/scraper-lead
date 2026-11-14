@@ -1,18 +1,27 @@
 const { hasOfficialWebsite, normalizePhone } = require('./normalizer');
 
-const filterLeads = async (businesses, db = null) => {
+/**
+ * Filter leads with two modes:
+ * - 'ig_only' (default): Only leads with Instagram AND no official website
+ * - 'all': All leads that have WhatsApp (regardless of Instagram or website)
+ */
+const filterLeads = async (businesses, db = null, mode = 'ig_only') => {
   const filtered = [];
-  
+
   for (const b of businesses) {
     if (!b || !b.phone) continue;
-    
+
     const normalized = normalizePhone(b.phone);
     if (!normalized) continue;
-    
-    if (hasOfficialWebsite(b.website)) {
-      continue;
+
+    // Mode 'ig_only': Instagram exists AND no official website
+    if (mode === 'ig_only') {
+      if (hasOfficialWebsite(b.website)) continue;
+      if (!b.instagram) continue;
     }
-    
+    // Mode 'all': Include all leads with WhatsApp
+    // (no additional filtering)
+
     if (db) {
       const exists = await checkLeadExists(db, normalized);
       if (exists) {
@@ -20,15 +29,15 @@ const filterLeads = async (businesses, db = null) => {
         continue;
       }
     }
-    
+
     filtered.push({
       ...b,
       phoneNormalized: normalized,
-      hasSocialMedia: b.website ? true : false,
-      status: 'No Official Website'
+      hasSocialMedia: b.instagram ? true : false,
+      status: mode === 'ig_only' ? 'No Official Website' : 'All Leads',
     });
   }
-  
+
   return filtered;
 };
 

@@ -1,4 +1,4 @@
-# Outreach Generator
+# Google Maps Lead Scraper
 
 Google Maps Lead Scraper with Outreach Generator web frontend.
 
@@ -27,51 +27,128 @@ A web-based outreach message generator that allows you to upload CSV files of le
 - `src/exporter.js` - CSV/Excel export
 - `src/normalizer.js` - phone number formatting
 
-### Frontend (/frontend/)
-- `frontend/index.html` - Outreach Studio interface
-- `frontend/assets/js/state.js` - Reactive state store
-- `frontend/assets/js/ui.js` - DOM rendering (cards, chips, stats)
-- `frontend/assets/js/utils.js` - Escape, clipboard, toast notifications
-- `frontend/assets/js/template-engine.js` - Dynamic tag replacement
-- `frontend/assets/js/event-handlers.js` - Event bindings
-- `frontend/assets/js/ai-modal.js` - AI personalization modal
+### Enhanced Frontend (/frontend-vue/)
+- **NEW**: `frontend-vue/index.html` - Outreach Studio interface (Vue.js + Tailwind)
+- **NEW**: `frontend-vue/src/` - Vue application source code
+- **NEW**: `frontend-vue/vite.config.js` - Build configuration
+- **NEW**: `frontend-vue/package.json` - Dependencies and scripts
 
 ## Commands
 
-- `npm start` / `npm run scrape` - Run Google Maps scraper CLI
-- `npm run clean-db` - Maintenance on `leads.db`
+- `npm start` / `npm run scrape`: Run Google Maps scraper CLI
+- `npm run clean-db`: Maintenance on `leads.db`
+- **Frontend**: `cd frontend-vue && npm run dev`
 
-## Usage
+## Enhanced Features
 
-1. **Upload CSV**: Click or drag your CSV file with lead data (headers: Nama, Nama Bisnis, No WhatsApp, etc.)
-2. **Use Templates**: Select from preset templates or write custom ones with variable tags
-3. **Generate Messages**: Automatically generate WhatsApp messages for all leads
-4. **Track Progress**: Monitor sent vs. pending messages
-5. **Export Results**: Download generated messages as CSV or copy to clipboard
+This version includes enhanced lead filtering capabilities:
 
-## Project Structure
+### Two Filtering Modes:
+1. **Default Mode (IG-only)**: Extract only leads with Instagram AND no official website
+2. **All Mode**: Extract all leads regardless of Instagram or website presence
 
-This project was refactored from a monolithic index.html into modular components for better maintainability:
+### Date-Based Storage:
+- CSV files automatically organized in `output/YYYY-MM-DD/` folders
+- Named: `leads_[keyword]_[mode]_[date].csv`
+- Format: `leads_coffee_shop_jakarta_selatn_ig_only_2026-11-13.csv`
 
-**Previously**: Single 51.3KB HTML file with all logic embedded
-**Now**: Separated into focused modules:
-- **State Management**: Centralized application state
-- **UI Rendering**: DOM manipulation and card generation
-- **Template Engine**: Preset selection and template handling
-- **Event Handlers**: User interaction management
-- **Utils**: Common utility functions
-- **AI Modal**: AI-powered template personalization
+### Usage:
+```bash
+# During scraping, you'll be prompted:
+Kategori/Bisnis: Coffee Shop
+Lokasi: Jakarta Selatan
+Jumlah data maksimal (5-50, default: 20): Darüşfehler
+Mode filtering (1: IG + tanpa website [default], 2: semua lead): 2
+Export ke CSV? (y/n, default: y): y
+Export ke Excel (.xlsx)? (y/n, default: y): y
+```
 
-## Modular Benefits
+The system will now save:
+- `output/2026-11-13/leads_coffee_shop_jakarta_selatn_all_2026-11-13.csv`
+- `output/2026-11-13/leads_coffee_shop_jakarta_selatn_all_2026-11-13.xlsx`
 
-- **Maintainability**: Each module has a single responsibility
-- **Testability**: Functions can be tested in isolation
-- **Reusability**: Components can be reused across different contexts
-- **Performance**: Better code organization reduces bundle size
-- **Development Experience**: Easier to debug, modify, and extend
+For mode 1 (default), files will be named with `_ig_only` suffix.
 
-## Development
+## Installation
 
-The frontend is designed to be self-contained and work offline from `file://` protocol, with no external CDN dependencies for core functionality (Tailwind CSS CDN is optional for styling).
+```bash
+# Backend
+npm install
+npx playwright install chromium
 
-For detailed development workflow and task management, see `TODOS.md`.
+# Frontend (optional - for local development)
+cd frontend-vue
+npm install
+npm run dev
+```
+
+## Configuration
+
+Edit `config/keywords.json`:
+```json
+[
+  {
+    "keyword": "Coffee Shop Jakarta Selatan",
+    "location": "Jakarta Selatan, Indonesia"
+  },
+  {
+    "keyword": "Klinik Gigi Bandung",
+    "location": "Bandung, Indonesia"
+  }
+]
+```
+
+## Sample Data
+
+```json
+[
+  {
+    "keyword": "Coffee Shop Jakarta Selatan",
+    "location": "Jakarta Selatan, Indonesia"
+  },
+  {
+    "keyword": "Klinik Gigi Bandung",
+    "location": "Bandung, Indonesia"
+  }
+]
+```
+
+## Frontend Enhancement Note
+
+**Important**: This project has been enhanced with a completely redesigned frontend using **Vue.js + Tailwind CSS** with a full visual redesign following `ui-ux-design-pro` direction:
+
+### Frontend Architecture Changes:
+- **Before**: Monolithic HTML + vanilla JavaScript
+- **After**: Component-based Vue.js application with Tailwind CSS
+
+### Design Improvements:
+- **Glassmorphism**: Dark theme with glass-panel effects
+- **Responsive Design**: Mobile-first with bottom sheets
+- **Tactile Interactions**: Spring physics and hover effects
+- **3D Elements**: Card tilt and parallax effects
+- **Custom Controls**: No native HTML controls, custom-built components
+- **Performance**: Hardware-accelerated animations
+
+### New Frontend Location:
+All frontend code has been moved to **`frontend-vue/`** directory, providing:
+- Clean separation from backend code
+- Modern Vue.js architecture
+- Enhanced user experience with glassmorphism UI
+- Responsive design for mobile and desktop
+- Component-based structure for maintainability
+
+### How to Run Frontend:
+```bash
+cd frontend-vue
+npm run dev
+```
+
+### Key Features Preserved:
+- ✅ CSV upload and parsing
+- ✅ Template presets and variable insertion
+- ✅ Lead generation and WhatsApp integration
+- ✅ Status tracking and search/filter
+- ✅ Export and statistics
+- ✅ AI personalization modal
+
+This represents a complete frontend overhaul that maintains all existing user workflows while providing a significantly improved visual design and technical architecture.
