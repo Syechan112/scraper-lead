@@ -365,6 +365,10 @@ const generateAllMessages = (onUpdate) => {
 };
 
 export {
+  state,
+  PRESETS,
+  PRESET_LABELS,
+  SAMPLE_CSV_DATA,
   handleFileUpload,
   loadSampleData,
   processParsedData,
