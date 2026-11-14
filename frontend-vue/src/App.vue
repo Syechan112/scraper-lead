@@ -11,6 +11,7 @@
           <div><h1 class="font-semibold text-sm text-zinc-100 tracking-tight">Outreach Studio</h1><p class="text-[11px] text-zinc-400 mt-0.5">Generator Pesan Outreach & Personalization CSV</p></div>
         </div>
         <div class="flex items-center space-x-2">
+          <button @click="loadLeadsFromDatabase" class="small-btn"><i class="fa-solid fa-database"></i> Muat dari Database</button>
           <button @click="loadSampleData" class="small-btn"><i class="fa-solid fa-vial"></i> Muat Data Sampel</button>
           <button :disabled="!hasLeads" @click="exportToCSV" class="primary-btn"><i class="fa-solid fa-download"></i> Ekspor CSV Hasil</button>
         </div>
@@ -148,6 +149,27 @@
 
         <!-- Right Column -->
         <div class="lg:col-span-7 space-y-3.5">
+          <!-- Table/Card Toggle & View Mode -->
+          <div class="flex items-center justify-between panel p-2 px-3">
+            <span class="text-xs font-semibold text-zinc-300">Tampilan Data Leads</span>
+            <div class="flex items-center gap-1 bg-zinc-950/60 p-1 rounded-lg border border-zinc-800 text-xs">
+              <button 
+                @click="viewMode = 'table'" 
+                :class="{ 'bg-emerald-600 text-white': viewMode === 'table', 'text-zinc-400': viewMode !== 'table' }"
+                class="px-2.5 py-1 rounded transition"
+              >
+                <i class="fa-solid fa-table-list mr-1"></i>Tabel DB
+              </button>
+              <button 
+                @click="viewMode = 'card'" 
+                :class="{ 'bg-emerald-600 text-white': viewMode === 'card', 'text-zinc-400': viewMode !== 'card' }"
+                class="px-2.5 py-1 rounded transition"
+              >
+                <i class="fa-solid fa-address-card mr-1"></i>Kartu Outreach
+              </button>
+            </div>
+          </div>
+
           <!-- Toolbar -->
           <section class="panel p-3 flex flex-col sm:flex-row items-center justify-between gap-2.5">
             <div class="relative w-full sm:w-60">
@@ -175,6 +197,64 @@
               </button>
             </div>
           </section>
+
+          <!-- Table View -->
+          <div v-if="viewMode === 'table'" class="panel overflow-hidden">
+            <div class="overflow-x-auto max-h-[680px]">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead class="sticky top-0 bg-zinc-900 border-b border-zinc-700 z-10 text-zinc-300">
+                  <tr>
+                    <th class="p-3 font-semibold">ID</th>
+                    <th class="p-3 font-semibold">Nama Usaha</th>
+                    <th class="p-3 font-semibold">Kategori</th>
+                    <th class="p-3 font-semibold">No HP / WA</th>
+                    <th class="p-3 font-semibold">Alamat</th>
+                    <th class="p-3 font-semibold">Website</th>
+                    <th class="p-3 font-semibold text-center">Status</th>
+                    <th class="p-3 font-semibold text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-zinc-800/60">
+                  <tr v-if="!filteredLeads.length">
+                    <td colspan="8" class="p-8 text-center text-zinc-500">
+                      Belum ada data leads. Klik <strong class="text-zinc-400">Muat dari Database</strong> atau upload file.
+                    </td>
+                  </tr>
+                  <tr v-for="lead in filteredLeads" :key="lead.id" class="hover:bg-zinc-800/40 transition">
+                    <td class="p-3 font-mono text-zinc-400">#{{ lead.id }}</td>
+                    <td class="p-3 font-medium text-zinc-200">
+                      <div>{{ getLeadName(lead) }}</div>
+                      <a v-if="lead.data.mapsUrl" :href="lead.data.mapsUrl" target="_blank" class="text-[10px] text-emerald-500 hover:underline">
+                        <i class="fa-solid fa-map-location-dot"></i> Buka Maps
+                      </a>
+                    </td>
+                    <td class="p-3 text-zinc-400">{{ lead.data.category || '-' }}</td>
+                    <td class="p-3 font-mono text-zinc-300">{{ getLeadPhone(lead) || '-' }}</td>
+                    <td class="p-3 text-zinc-400 max-w-[180px] truncate" :title="lead.data.address">{{ lead.data.address || '-' }}</td>
+                    <td class="p-3">
+                      <a v-if="lead.data.website" :href="lead.data.website" target="_blank" class="text-emerald-400 hover:underline max-w-[120px] truncate block" :title="lead.data.website">
+                        {{ lead.data.website }}
+                      </a>
+                      <span v-else class="text-zinc-600">-</span>
+                    </td>
+                    <td class="p-3 text-center">
+                      <span class="px-2 py-0.5 text-[10px] rounded font-medium" :class="lead.status === 'sent' ? 'bg-emerald-900/40 text-emerald-400 border border-emerald-800' : 'bg-zinc-800 text-zinc-400'">
+                        {{ lead.status === 'sent' ? 'Terkirim' : 'Pending' }}
+                      </span>
+                    </td>
+                    <td class="p-3 text-center whitespace-nowrap space-x-1">
+                      <button @click="copyMessage(lead)" class="small-icon" title="Salin Pesan">
+                        <i class="fa-regular fa-copy"></i>
+                      </button>
+                      <a v-if="getLeadPhone(lead)" :href="getWhatsAppUrl(getLeadPhone(lead), lead.generatedMessage)" target="_blank" @click="markSent(lead)" class="wa-btn text-[11px] py-1 px-2" title="Kirim WhatsApp">
+                        <i class="fa-brands fa-whatsapp"></i>
+                      </a>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
 
           <!-- Leads List -->
           <div class="space-y-3 max-h-[720px] overflow-y-auto pr-1">
@@ -257,7 +337,8 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import Papa from 'papaparse'
-import { state, PRESETS, PRESET_LABELS, SAMPLE_CSV_DATA } from './main'
+import { state, PRESETS, PRESET_LABELS, SAMPLE_CSV_DATA, loadDatabaseLeadsWithTables } from './main'
+import axios from 'axios'
 
 // ========== STATE ==========
 const leads = state.leads
@@ -273,6 +354,12 @@ const presetOpen = ref(false)
 const toneOpen = ref(false)
 const showAIModal = ref(false)
 const csvFileInput = ref(null)
+const viewMode = ref('table')
+const dbModalOpen = ref(false)
+const currentDBTable = ref('')
+const dbTables = state.dbTables
+const dbTableData = state.dbTableData
+const dbSchemaInfo = state.dbSchemaInfo
 
 // ========== DATA ==========
 const filters = [
@@ -285,6 +372,29 @@ const tones = {
   santai_profesional: 'Santai tapi Profesional',
   sopan_b2b: 'Sopan & Formal',
   direct_to_point: 'Ringkas & To The point'
+}
+
+const loadDatabaseLeads = async () => {
+  const success = await importLeadsFromDBToState()
+  if (success) {
+    fileName.value = 'leads.db'
+  }
+}
+
+const loadLeadsFromDatabase = async () => {
+  try {
+    showToast('Memuat data dari leads.db...', 'info')
+    const loadedLeads = await loadDatabaseLeadsWithTables()
+    if (loadedLeads && loadedLeads.length) {
+      fileName.value = 'leads.db'
+      generateAllMessages()
+      showToast(`Berhasil memuat ${loadedLeads.length} leads dari SQLite!`, 'success')
+    } else {
+      showToast('Tidak ada data di tabel leads.', 'warning')
+    }
+  } catch (error) {
+    showToast('Gagal terhubung ke database backend: ' + error.message, 'error')
+  }
 }
 
 const aiOffer = ref('Jasa Pembuatan Website Sales Funnel & Otomasi Order WhatsApp')
