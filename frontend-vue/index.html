@@ -1,0 +1,45 @@
+<!-- Vue.js Frontend Entry -->
+<!doctype html>
+<html lang="id" class="h-full bg-gradient-to-br from-zinc-950 via-zinc-900 to-zinc-950">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Outreach Studio - Frontend Vue.js + Tailwind</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+              mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+            },
+            colors: {
+              accent: { 50: '#f4f4f5', 100: '#e4e4e7', 600: '#27272a', 700: '#18181b' },
+              lime: { 400: '#a3e635', 500: '#84cc16' },
+              emerald: { 400: '#34d399', 500: '#10b981', 600: '#059669' },
+            },
+            borderRadius: {
+              'xl': '0.75rem',
+              '2xl': '1rem',
+            },
+            boxShadow: {
+              'tactile': '0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2)',
+              'tactile-lg': '0 10px 15px -3px rgba(0, 0, 0, 0.4), 0 4px 6px -2px rgba(0, 0, 0, 0.3)',
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; font-family: Inter, sans-serif; }
+    </style>
+  </head>
+  <body class="h-full antialiased selection:bg-lime-500 selection:text-zinc-950">
+    <div id="app"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
