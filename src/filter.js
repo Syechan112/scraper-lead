@@ -9,10 +9,20 @@ const filterLeads = async (businesses, db = null, mode = 'ig_only') => {
   const filtered = [];
 
   for (const b of businesses) {
-    if (!b || !b.phone) continue;
+    if (!b) {
+      console.log('  ⚠ Lead skipped: empty business data');
+      continue;
+    }
+    if (!b.phone) {
+      console.log(`  ⚠ Lead skipped: no phone - ${b.name || 'unknown'}`);
+      continue;
+    }
 
     const normalized = normalizePhone(b.phone);
-    if (!normalized) continue;
+    if (!normalized) {
+      console.log(`  ⚠ Lead skipped: invalid phone - ${b.name || 'unknown'} (${b.phone})`);
+      continue;
+    }
 
     // Mode 'ig_only': Instagram exists AND no official website
     if (mode === 'ig_only') {

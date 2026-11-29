@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const XLSX = require('xlsx');
+const { getTodayLocal } = require('./date-utils');
 
 /**
  * Export to CSV with date-based folder structure
@@ -9,7 +10,7 @@ const XLSX = require('xlsx');
  * @param {string} mode - 'ig_only' or 'all'
  */
 const exportToCSV = (data, keyword, mode = 'ig_only') => {
-  const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
+  const today = getTodayLocal();
   const safeKeyword = keyword.replace(/[^a-z0-9]/gi, '_').toLowerCase();
   const outputDir = path.join(process.cwd(), 'output', today);
 
@@ -36,6 +37,7 @@ const exportToCSV = (data, keyword, mode = 'ig_only') => {
     'Website',
     'Rating',
     'Review Count',
+    'Reviews',
     'Google Maps URL',
     'Status',
   ];
@@ -45,7 +47,7 @@ const exportToCSV = (data, keyword, mode = 'ig_only') => {
   data.forEach(item => {
     const row = [
       escapeCsv(item.name),
-      escapeCsv(item.category),
+      escapeCsv(item.category || item.searchCategory || ''),
       escapeCsv(item.address),
       escapeCsv(item.phone),
       escapeCsv(item.phoneNormalized),
@@ -53,6 +55,7 @@ const exportToCSV = (data, keyword, mode = 'ig_only') => {
       escapeCsv(item.website || ''),
       item.rating || '',
       item.reviewCount || '',
+      item.reviews ? JSON.stringify(item.reviews) : '',
       escapeCsv(item.mapsUrl),
       escapeCsv(item.status),
     ];
@@ -72,7 +75,7 @@ const exportToCSV = (data, keyword, mode = 'ig_only') => {
  * @param {string} mode - 'ig_only' or 'all'
  */
 const exportToExcel = (data, keyword, mode = 'ig_only') => {
-  const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
+  const today = getTodayLocal();
   const safeKeyword = keyword.replace(/[^a-z0-9]/gi, '_').toLowerCase();
   const outputDir = path.join(process.cwd(), 'output', today);
 
@@ -90,7 +93,7 @@ const exportToExcel = (data, keyword, mode = 'ig_only') => {
 
   const worksheetData = data.map(item => ({
     'Name': item.name,
-    'Category': item.category,
+    'Category': item.category || item.searchCategory || '',
     'Address': item.address,
     'Phone Raw': item.phone,
     'Phone WhatsApp': item.phoneNormalized,
@@ -98,6 +101,7 @@ const exportToExcel = (data, keyword, mode = 'ig_only') => {
     'Website': item.website || '',
     'Rating': item.rating,
     'Review Count': item.reviewCount,
+    'Reviews': item.reviews ? JSON.stringify(item.reviews) : '',
     'Google Maps URL': item.mapsUrl,
     'Status': item.status,
   }));
@@ -111,10 +115,11 @@ const exportToExcel = (data, keyword, mode = 'ig_only') => {
     { wch: 40 },
     { wch: 20 },
     { wch: 18 },
-    { wch: 25 },  // Instagram
+    { wch: 25 },
     { wch: 35 },
     { wch: 8 },
     { wch: 12 },
+    { wch: 80 },
     { wch: 50 },
     { wch: 20 },
   ];
