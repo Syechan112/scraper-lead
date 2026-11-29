@@ -1,5 +1,7 @@
 node_modules/
 .env
+public/
+nul
 output/*
 !output/.gitkeep
 *.db
