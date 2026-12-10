@@ -1,10 +1,25 @@
 node_modules/
-.env
+.env*
 public/
+dist/
 nul
 output/*
 !output/.gitkeep
 *.db
 *.sqlite
+*.log
+npm-debug.log*
+*.pem
+*.key
 .DS_Store
 Thumbs.db
+.vscode/
+.idea/
+
+# Internal agent & workflow docs
+AGENTS.md
+TODOS.md
+OUTLOOKS.md
+frontend/architecture-summary.md
+/index.html
+.git-workflow/
